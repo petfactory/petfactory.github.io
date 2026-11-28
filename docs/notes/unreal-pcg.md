@@ -19,6 +19,11 @@ tags:
     - min (-50, -50, -50) max (50, 50, 50)
     - Inspect (A) This will show the points in the viewport 
 
+### cvar
+
+!!! info "Useful Console Variables - cvar"
+    - [ ] If meshes dissapear when you zoom out
+        - r.RayTracing.Geometry.InstancedStaticMeshes.Culling 0
 
 
 ## Transform PCG with actor transform
@@ -81,7 +86,8 @@ tags:
             * Conect the output from get spline data node to the *spline* input of the spline sampler 
             * Set the *Settings > Mode* to *Distance*
             * Set the *Settings > Distance Increment*
-                * This will we control later by calculating the mesh bounds
+                * Here we can set a length
+                * Note we will later drive this with the length of the current mesh
         * Add a *Create Spline* node
             * Connect the output of the spline sampler to the input
             * The reason we build a "spline again" is because the mesh will be stretched between the spline control points, and by diving the origimnal input spline we can make sure each segment is adjusted to the length of the input mesh
@@ -106,21 +112,54 @@ tags:
     * Spawn the spline mesh
         * !!! warning "warning: Failed to attach the component, check logs"
             * If you get this warning you can resolve it by:
-            * Setting the default scene root of the containing blueprints mobility to *Static*
-            * You could also set the spline component mobility to static
-            * Seems like the mobility needs to match 
-        * ToDO
-            * set the mesh and material
+            * Making sure that the *Spline Mesh Descriptor > Mobility* matches the mobility of the efault scene root of the containing blueprints mobility to *Static*
+            * You could also set the spline component mobility to match
+        * Set the static mesh and material from the attributes we added:
+            * Expand the *Spline Mesh Override Descriptons*
+            * Click the + to add 2 elemnents
+                * Index 0 - Static Mesh
+                    * *Input Source* : *static_mesh*
+                        * This is the variable we used for the static mesh
+                    * *Property Target* : *StaticMesh*
+                        * This is the name we need to use to target the static mesh
+                * Index 1 - Material
+                    * *Input Source* : *material*
+                        * This is the variable we used for the material
+                    * *Property Target* : *OverrideMaterials*
+                        * This is the name we need to use to target the static mesh
+    * Set the length of the soline segmnet based on the mesh
+        * Copy the *Get Actor Property* node that we use to get our mesh
+        * Add an *Attribute Set To Point* node
+            * Connect the output of the get actor propert to the input of the attribute set to point
+        * Drag out from the output pin (of the attribute set to point) and release in the graph
+            * Add a *Bounds From Mesh* node
+        * Drag out from the bounds from mesh and add a *Subtract* node
+            * connect the output to *InB* as well
+            * As Input Source 1 : $BoundsMax.x
+            * As Input Source 2 : $BoundsMin.x
+            * Note that we can click the *+ > Point > Bounds Max*
+                * and then add ".x" at the end to just get the x value
+            * Set the *Output > Output Target* to "dist" (or name it whatever you like)
+        * Now we want to get the Attribute "dist" so that we can use it to set the "Distance Incrememnt"
+            * If you inspect the "Subtract node" you can see that it is of type *PCGPointArrayData* and that the attributes "lives" on the points
+            * We want to extract the attributes
+            * Add a *Point To Attribute Set* node
+                * If you inspect you will se that the data type now is *PCGAttributeSet*
+                * You will also see that we have 2 attributes, "static_mesh" and "dist"
+                * We now want to extarct only the "dist" attribute
+            * Add a *Delete Attributes* node
+                * change the *Settings > Operations* to "Keep Only Selected Sttributes"
+                * Set the *Selected Sttributes* to dist
+            * Now we can connect the output of the *Delete attributes* node to the *Distance Increment* of the *Spline Sampler* node
+                * You probably need to expand it to be able to do the connection
+
+        
     
 
 
 
 
 
-## cvar
-
-* if meshes dissapear when you zoom out
-    * r.RayTracing.Geometry.InstancedStaticMeshes.Culling 0
 
 
 
