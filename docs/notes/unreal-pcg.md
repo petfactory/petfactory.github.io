@@ -154,13 +154,102 @@ tags:
                 * You probably need to expand it to be able to do the connection
 
         
-    
+
+## Density & Noise
+
+!!! info "Notes on how to create density"
+
+* *Spatial Nose*
+    * Set the *Transform > Scale* : to a higher value to see smaller noise patterns
+    * You can also increase *Contrast* to see the values more clearly
+* *Height to Density*
+    * A dedicated PCG node does not yet exist for this so we use:
+    * Add a *Execute Blueprint* node
+        * Template > Blueprint Element Type : *Height To Density*
+    * The we need to set the *Gradient offset* and *Gradient Scale* to get the interval we need
+* *Normal to Density*
+* Add multiple sources of density
+    * We use an *Add* node
+        * Note ste the input source 1 & 2 to $Density
+        * This defines what to add
+ 
+
+
+## Spawn static mesh on static mesh
+
+!!! info "Spawn static mesh on static mesh"
+
+* Create a PCG
+    * Create points on mehes
+        * Add a *Mesh Sampler*
+            * Get the mesh shape to sample on
+                * Settings > Mesh : set the mesh (from the content browser)
+            * Set the sampling method
+                * Settings > Sampling Method : Poisson Sampling
+                * Poisson Sampling > Sampling Options
+                    * Set radius
+                    * Max Num Samples
+                    * etc
+        * Get the actor transform in the level
+            * We do this to get the transform of the mesh to sample
+            * Add an *Get Actor Data* node
+                * Actor Selector Settings
+                    * > Actor Filter : *All World Actor* 
+                    * > Actor Selection : *By Tag* 
+                    * > Actor Selection Tag : *my_cool_tag* 
+                        * Note that the mesh we sample should exist in the level
+                        * And have the tag we specified (in ths case my_cool_tag)
+                    * > Select Multiple : Enabled
+                        * This must be enabled if we want to spawn on multiple instances of the mesh
+                        * They all need to have the tag 
+                * Set the retrival mode
+                    * Data Retrieval Settings > Mode : *Get Single Point*
+        * Combine the mesh shape and transforms
+            * Add a *Copy Points node*
+                * > Connect output of Mesh Sampler > Source  
+                * > Connect output of Get Actor Data > Target
+    * Modify the points
+        * Add a *Bounds Modifier*
+            * Settings > Mode : *Set* 
+                * This is important if we want to set
+                * The default is *Scale* which will scale the incomming values
+                * Set the bounds min and max
+        * Add a *Transform Points*
+            * Set rotation, scale etc
+        * Add a *Self Pruning*
+            * This will remove overlapping points
+            * Note that this is using the bounds to detect overlap
+            * So inspect the incomming bounds to debug
+    * Spawn the meshes
+        * Add a *Static Mesh Spawner*
+            * If we want to specify directly on the node which meshes to use
+                * Set the  Mesh Selector > Mesh Selector Type : *PCGMeshSelectorWeighted* (the default)
+            * Add mesh
+                * *Mesh Entries* click the + to add
+                    * Index[0] > Descriptor > Static Mesh : set the mesh
+
+## Spawn Megaplants on Meshes
+
+!!! info "Spawn Megaplants on Meshes"
+
+* Use the same setup as the *Spawn static mesh on static mesh*
+    * But remove the *Static Mesh Spawner*
 
 
 
 
 
+## PCG strategy
 
+!!! info "How to plan a PCG environment"
+
+* On load assets
+    * Larege assets
+    * We need/want to see in the distance
+* Runtime assets
+    * Dense
+    * small rocks
+    * grass
 
 
 <!-- 
