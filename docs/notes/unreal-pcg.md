@@ -9,8 +9,62 @@ tags:
 ---
 
 
+## Simple Landscape PCG
+
+* *Plugins*
+    * Procedural Content Generation Framewoek (PCG)
+    * Procedural Content Generation Framewoek (PCG) Geometry Script Interop
+        * Required if we want to sactter on meshes
+* *Create a Landscape*
+    * Switch to Landscape Mode (Shift 2)
+    * Click create
+    * Switch backto selection mode
+* *Create a PCG Graph*
+    * PCG Graph
+        * The "Master" graph
+    * PCG Graph Instance
+        * An "Instance" of a PCG graph
+    * Create an Empty PCG Graph
+    * Drag & Drop into level
+* *Setup the PCG*
+    * Add a *Get Landscape Data* node
+    * Add and connect a *Surface Sampler* node
+        * Settings > 
+            * *Points per square meter* : The denisty of the points
+            * *Point Extents* : The bounds of each point
+            * *Loseness* : Randomizes the position. 0 means in the center and 1 anywehere inside the full cell size 
+    * Press *D* to debug the points in the level
+    * Press *A* inspect the attributes in the PCG
+        * It will also display the points in the viewport of the PCG
+    * Add a *Transform Points* node
+        * Note that be enabling *Absolute Rotation* the slope of a landscape or mesh will not affect the rotation. Useful if you want a tree to grow straight up nit on the normal of the slope.
+
+
+
 ## General tips
 
+* *Self Pruning*
+    * Removes overlapping points in the same data stream
+        * The Bounds controls what is considered to overlap
+* *Difference*
+    * Can remove overlap from separate data streams
+    * Settings > Density Function : Binary
+* *Graph Parameter* to control the scale attribute
+    * Add a graph parameter
+        * Call it stone_scale, make it a float
+    * Add a Multiply node
+        * Connect a pin from the graph the *In A* input 
+        * Add the stone scale parameter to the graph
+            * Start typing stone_ -> Get stone_scale
+        * Connect the parameter to the *In B* input
+        * Set the input sources
+            * Input >
+                * Input source 1 -> $Scale (you can use thg + > Point > Scale)
+                * Input source 2 -> stone_scale
+            * Output -> $Scale
+        * Connect the output of the multipler to the rest of the graph
+
+        
 ### Inspect data
 
 !!! TIP "Preview data in the PCG graph viewport"
